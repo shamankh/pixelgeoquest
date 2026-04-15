@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>PIXEL GEO QUEST ARCADE</title>
+
+<style>
+body{
+    background:black;
+    color:#00ffcc;
+    font-family:Courier New;
+    text-align:center;
+    overflow:hidden;
+}
+
+/* ================= INTRO ================= */
+
+#intro{
+    position:absolute;
+    width:100%;
+    height:100vh;
+    background:black;
+}
+
+.rule{
+    position:absolute;
+    width:100%;
+    text-align:center;
+    font-size:20px;
+    animation: cair 8s linear infinite;
+}
+
+@keyframes cair{
+    0%{top:-50px;}
+    100%{top:110vh;}
+}
+
+#startBtn{
+    position:absolute;
+    bottom:50px;
+    left:50%;
+    transform:translateX(-50%);
+    padding:15px 30px;
+    font-size:20px;
+    background:#00ffcc;
+    border:none;
+    cursor:pointer;
+}
+
+/* ================= GAME ================= */
+
+#game{
+    display:none;
+    max-width:900px;
+    margin:auto;
+    border:3px solid #00ffcc;
+    padding:20px;
+    box-shadow:0 0 20px #00ffcc;
+}
+
+.status{
+    display:flex;
+    justify-content:space-around;
+    color:#ffff00;
+    margin-bottom:10px;
+}
+
+.grid{
+    display:grid;
+    margin:20px auto;
+    width:300px;
+    height:300px;
+    gap:2px;
+}
+
+.pixel{background:#111;}
+.on{background:#00ffcc;}
+
+button{
+    padding:10px;
+    margin:5px;
+    background:#00ffcc;
+    border:none;
+    cursor:pointer;
+}
+
+input{
+    padding:10px;
+    width:120px;
+    text-align:center;
+}
+
+.feedback-box{
+    margin-top:20px;
+    padding:20px;
+    border:2px solid white;
+    cursor:pointer;
+    font-weight:bold;
+}
+
+.correct{color:#00ff00;}
+.wrong{color:red;}
+
+.unit{margin-left:5px;font-weight:bold;}
+
+.hearts{
+    color:red;
+    font-size:20px;
+}
+
+.gameover{
+    color:red;
+    font-size:40px;
+    margin-top:50px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- ================= INTRO ================= -->
+
+<div id="intro">
+    <div class="rule" style="animation-delay:0s">🎮 BEM-VINDO AO PIXEL GEO QUEST</div>
+    <div class="rule" style="animation-delay:1s">🧠 ACERTE QUESTÕES DE ESCALA</div>
+    <div class="rule" style="animation-delay:2s">🔥 A CADA 3 ACERTOS → +1 VIDA</div>
+    <div class="rule" style="animation-delay:3s">❤️ MÁXIMO DE 5 VIDAS</div>
+    <div class="rule" style="animation-delay:4s">❌ ERRO SEM VIDA = GAME OVER</div>
+    <div class="rule" style="animation-delay:5s">🏆 TENTE FICAR NO RANK LENDÁRIO</div>
+
+    <button id="startBtn" onclick="startGame()">START GAME</button>
+</div>
+
+<!-- ================= GAME ================= -->
+
+<div id="game">
+
+<h1>🎮 PIXEL GEO QUEST</h1>
+
+<div class="status">
+<span id="fase"></span>
+<span id="nivel"></span>
+<span>ERROS: <span id="erros">0</span></span>
+<span class="hearts" id="vidas"></span>
+</div>
+
+<p id="pergunta"></p>
+<div id="explicacao"></div>
+<div id="grid" class="grid"></div>
+<div id="respostas"></div>
+<div id="feedback"></div>
+
+</div>
+
+<audio id="somAcerto" src="acerto.mp3" preload="auto"></audio>
+<audio id="somErro" src="erro.mp3" preload="auto"></audio>
+<audio id="somGameOver" src="gameover.mp3" preload="auto"></audio>
+
+<script>
+
+/* ================= START ================= */
+
+function startGame(){
+    document.getElementById("intro").style.display="none";
+    document.getElementById("game").style.display="block";
+    carregar();
+}
+
+/* ================= VARIÁVEIS ================= */
+
+let fase=1;
+let indice=0;
+let erros=0;
+let total=0;
+
+let vidas=1;
+let streak=0;
+const maxVidas=5;
+
+const totalQuestoes = 21;
+
+/* ================= BANCO ================= */
+
+const banco=[
+
+[
+["Mapa do mundo → escala?",["Grande","Pequena"],1,10],
+["Escala pequena tem muitos detalhes?",["Sim","Não"],1,10],
+["Para ver escola:",["Grande","Pequena"],0,40],
+["1:200.000.000 → detalhe?",["Pouco","Muito"],0,8],
+["Maior zoom:",["Cidade","Estado"],0,35],
+["1:5.000 é maior que 1:1.000.000?",["Sim","Não"],0,30],
+["Prefeito reforma praça:",["Pequena","Grande"],1,40],
+["1cm=4km maior que 1cm=40km?",["Sim","Não"],0,25],
+["Google Earth rua:",["Pequena","Grande"],1,40],
+["Regra geral:",["Menor escala","Maior escala"],0,10]
+],
+
+[
+["1:700000",7,15],
+["1:4500000",45,12],
+["1:100000",1,30],
+["12km",1200000,10],
+["80km",8000000,8]
+],
+
+[
+["1:900000",9,20],
+["1:2500000",25,15],
+["1:100000",1,35],
+["15km",1500000,12],
+["70km",7000000,10],
+["1:50000000",500,6]
+]
+
+];
+
+/* ================= GRID ================= */
+
+function gerarGrid(res){
+    const grid=document.getElementById("grid");
+    grid.innerHTML="";
+    grid.style.gridTemplateColumns=`repeat(${res},1fr)`;
+
+    for(let i=0;i<res*res;i++){
+        let p=document.createElement("div");
+        p.className="pixel";
+        if(Math.random()>0.8)p.classList.add("on");
+        grid.appendChild(p);
+    }
+}
+
+/* ================= HUD ================= */
+
+function atualizarHUD(){
+    document.getElementById("erros").innerText=erros;
+    document.getElementById("vidas").innerText="❤️".repeat(vidas);
+}
+
+/* ================= GAME ================= */
+
+function carregar(){
+
+    if(fase>3){
+        mostrarRanking();
+        return;
+    }
+
+    let dados=banco[fase-1][indice];
+
+    document.getElementById("fase").innerText="FASE "+fase;
+    document.getElementById("nivel").innerText="MISSÃO "+(total+1);
+
+    atualizarHUD();
+    gerarGrid(dados[dados.length-1]);
+
+    let pergunta="";
+    let explicacao="";
+
+    if(fase===1){
+        pergunta=dados[0];
+        document.getElementById("explicacao").innerHTML="";
+    }
+
+    else if(dados[0].includes(":")){
+        let escala=dados[0].split(":")[1];
+        pergunta="CONVERSÃO DE ESCALA";
+        explicacao=`1 cm (MAPA) = ${Number(escala).toLocaleString()} cm (REAL)<br>CONVERTA PARA KM`;
+    }
+
+    else{
+        pergunta="CONVERSÃO REVERSA";
+        explicacao=`${dados[0]} → CM → ESCALA`;
+    }
+
+    document.getElementById("pergunta").innerText=pergunta;
+    document.getElementById("explicacao").innerHTML=explicacao;
+
+    let area=document.getElementById("respostas");
+    area.innerHTML="";
+
+    if(fase===1){
+        dados[1].forEach((op,i)=>{
+            let btn=document.createElement("button");
+            btn.innerText=op;
+            btn.onclick=()=>verificar(i);
+            area.appendChild(btn);
+        });
+    }else{
+        area.innerHTML=`<input id="resp"><span class="unit">${dados[0].includes(":")?"KM":""}</span><button onclick="verificar()">OK</button>`;
+    }
+}
+
+/* ================= LÓGICA ================= */
+
+function verificar(valor){
+
+    let dados=banco[fase-1][indice];
+    let certo;
+
+    if(fase===1){
+        certo=dados[2];
+    }else{
+        valor=parseInt(document.getElementById("resp").value);
+        certo=dados[1];
+    }
+
+    total++;
+
+    if(valor===certo){
+
+        document.getElementById("somAcerto").play();
+
+        streak++;
+
+        if(streak===3){
+            if(vidas < maxVidas) vidas++;
+            streak=0;
+        }
+
+        document.getElementById("feedback").innerHTML=
+        `<div class="feedback-box correct" onclick="proximo()">ACERTOU - CLIQUE</div>`;
+
+    }else{
+
+        document.getElementById("somErro").play();
+        erros++;
+        streak=0;
+
+        if(vidas>0){
+            vidas--;
+        }else{
+            gameOver();
+            return;
+        }
+
+        document.getElementById("feedback").innerHTML=
+        `<div class="feedback-box wrong" onclick="limpar()">ERROU - CLIQUE</div>`;
+    }
+
+    atualizarHUD();
+}
+
+/* ================= CONTROLES ================= */
+
+function limpar(){
+    document.getElementById("feedback").innerHTML="";
+}
+
+function proximo(){
+    document.getElementById("feedback").innerHTML="";
+    indice++;
+
+    if(indice>=banco[fase-1].length){
+        fase++;
+        indice=0;
+    }
+
+    carregar();
+}
+
+/* ================= GAME OVER ================= */
+
+function gameOver(){
+
+    const som=document.getElementById("somGameOver");
+
+    try{
+        som.pause();
+        som.currentTime=0;
+        som.play().catch(()=>{});
+    }catch(e){}
+
+    setTimeout(()=>{
+        document.body.innerHTML=`
+        <div class="gameover">
+            GAME OVER<br><br>
+            INSERT COIN<br><br>
+            <button onclick="location.reload()">START</button>
+        </div>
+        `;
+    },3000);
+}
+
+/* ================= RANKING ================= */
+
+function mostrarRanking(){
+
+    let rank;
+
+    if(erros<=2) rank="🏆 LENDÁRIO";
+    else if(erros<=5) rank="🥇 ELITE";
+    else if(erros<=10) rank="🥈 AVANÇADO";
+    else rank="🥉 INICIANTE";
+
+    document.getElementById("game").innerHTML=`
+    <h1>🏁 FIM DE JOGO</h1>
+    <p>TOTAL: ${totalQuestoes}</p>
+    <p>ERROS: ${erros}</p>
+    <h2>${rank}</h2>
+    <button onclick="location.reload()">JOGAR NOVAMENTE</button>
+    `;
+}
+
+</script>
+
+</body>
+</html>
