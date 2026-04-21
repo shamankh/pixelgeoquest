@@ -13,6 +13,44 @@ body{
     overflow:hidden;
 }
 
+body.mobile-mode #game{
+    max-width:360px;
+    padding:12px;
+}
+
+body.mobile-mode h1{
+    font-size:22px;
+}
+
+body.mobile-mode #pergunta,
+body.mobile-mode #explicacao{
+    font-size:15px;
+}
+
+body.mobile-mode .grid{
+    width:220px;
+    height:220px;
+}
+
+body.notebook-mode #game{
+    max-width:980px;
+    padding:24px;
+}
+
+body.notebook-mode h1{
+    font-size:34px;
+}
+
+body.notebook-mode #pergunta,
+body.notebook-mode #explicacao{
+    font-size:20px;
+}
+
+body.notebook-mode .grid{
+    width:340px;
+    height:340px;
+}
+
 /* ================= INTRO ================= */
 
 #intro{
@@ -45,6 +83,14 @@ body{
     background:#00ffcc;
     border:none;
     cursor:pointer;
+}
+
+#modoContainer{
+    margin-top:10px;
+}
+
+#modoContainer button{
+    min-width:150px;
 }
 
 /* ================= GAME ================= */
@@ -137,6 +183,11 @@ input{
 
 <h1>🎮 PIXEL GEO QUEST</h1>
 
+<div id="modoContainer">
+<button onclick="definirModo('mobile')">📱 MODO CELULAR (ATÉ 7")</button>
+<button onclick="definirModo('notebook')">💻 MODO NOTEBOOK (14"+)</button>
+</div>
+
 <div class="status">
 <span id="fase"></span>
 <span id="nivel"></span>
@@ -163,7 +214,13 @@ input{
 function startGame(){
     document.getElementById("intro").style.display="none";
     document.getElementById("game").style.display="block";
+    definirModo("notebook");
     carregar();
+}
+
+function definirModo(modo){
+    document.body.classList.remove("mobile-mode","notebook-mode");
+    document.body.classList.add(modo==="mobile" ? "mobile-mode" : "notebook-mode");
 }
 
 /* ================= VARIÁVEIS ================= */
@@ -178,22 +235,27 @@ let streak=0;
 const maxVidas=5;
 
 const totalQuestoes = 21;
+const desafiosContextuais = [
+    "🌍 Você é um explorador digital: hoje vai escolher a melhor escala para cada missão.",
+    "🛰️ Missão satélite: transforme valores da escala numérica para quilômetros sem errar.",
+    "🧭 Missão cartógrafo mestre: agora faça a conversão reversa com raciocínio de mapa real."
+];
 
 /* ================= BANCO ================= */
 
 const banco=[
 
 [
-["Mapa do mundo → escala?",["Grande","Pequena"],1,10],
-["Escala pequena tem muitos detalhes?",["Sim","Não"],1,10],
-["Para ver escola:",["Grande","Pequena"],0,40],
-["1:200.000.000 → detalhe?",["Pouco","Muito"],0,8],
-["Maior zoom:",["Cidade","Estado"],0,35],
-["1:5.000 é maior que 1:1.000.000?",["Sim","Não"],0,30],
-["Prefeito reforma praça:",["Pequena","Grande"],1,40],
-["1cm=4km maior que 1cm=40km?",["Sim","Não"],0,25],
-["Google Earth rua:",["Pequena","Grande"],1,40],
-["Regra geral:",["Menor escala","Maior escala"],0,10]
+["No atlas-múndi você enxerga países inteiros com pouco detalhe. Qual escala combina melhor com esse mapa?",["Grande","Pequena"],1,10],
+["Quando a escala é pequena (ex.: 1:10.000.000), os detalhes da rua aparecem em alta definição?",["Sim","Não"],1,10],
+["Você quer planejar o caminho até a escola, vendo ruas e quarteirões. Qual escala ajuda mais?",["Grande","Pequena"],0,40],
+["Num mapa 1:200.000.000, o foco é visão geral. O nível de detalhe é...",["Pouco","Muito"],0,8],
+["Para dar zoom forte e analisar bairros, qual área faz mais sentido?",["Cidade","Estado"],0,35],
+["Comparando 1:5.000 e 1:1.000.000, a escala 1:5.000 é maior?",["Sim","Não"],0,30],
+["A prefeitura vai reformar uma praça e precisa detalhes do terreno. A escala ideal é...",["Pequena","Grande"],1,40],
+["Se 1cm=4km e 1cm=40km, a primeira relação representa escala maior?",["Sim","Não"],0,25],
+["No Google Earth, para ver uma rua com detalhe, você usa escala...",["Pequena","Grande"],1,40],
+["Regra de ouro: para ver mais detalhes, você escolhe...",["Menor escala","Maior escala"],0,10]
 ],
 
 [
@@ -259,18 +321,18 @@ function carregar(){
 
     if(fase===1){
         pergunta=dados[0];
-        document.getElementById("explicacao").innerHTML="";
+        explicacao=desafiosContextuais[0];
     }
 
     else if(dados[0].includes(":")){
         let escala=dados[0].split(":")[1];
-        pergunta="CONVERSÃO DE ESCALA";
-        explicacao=`1 cm (MAPA) = ${Number(escala).toLocaleString()} cm (REAL)<br>CONVERTA PARA KM`;
+        pergunta=`${desafiosContextuais[1]}<br>Valor da rodada: ${dados[0]}`;
+        explicacao=`Dica didática: 1 cm no mapa = ${Number(escala).toLocaleString()} cm no real.<br>Agora transforme esse valor para KM e conquiste a missão!`;
     }
 
     else{
-        pergunta="CONVERSÃO REVERSA";
-        explicacao=`${dados[0]} → CM → ESCALA`;
+        pergunta=`${desafiosContextuais[2]}<br>Valor da rodada: ${dados[0]}`;
+        explicacao=`Passo a passo: converta ${dados[0]} para centímetros e complete a escala correta.`;
     }
 
     document.getElementById("pergunta").innerText=pergunta;
