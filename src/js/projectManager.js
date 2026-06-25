@@ -1,0 +1,1 @@
+export class ProjectManager { constructor(api){ this.api=api; this.filePath=null; } async save(project){ this.filePath=await this.api.saveProject({ filePath:this.filePath, name:'projeto', project }); return this.filePath; } async open(){ const data=await this.api.openProject(); if(data) this.filePath=data.filePath; return data?.project; } }
