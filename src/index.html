@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Photo Frame Studio</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/toolbar.css">
+  <link rel="stylesheet" href="css/panels.css">
+</head>
+<body>
+  <header class="toolbar">
+    <div class="brand"><span class="logo">▣</span><div><strong>Photo Frame Studio</strong><small>molduras escolares em A4 / 300 DPI</small></div></div>
+    <button id="btnOpenPhoto">📷 Foto</button><button id="btnSave">💾 Salvar</button><button id="btnOpenProject">📂 Abrir</button>
+    <button id="btnExportPng">⬇️ PNG</button><button id="btnExportJpg">⬇️ JPG</button><button id="btnPrint">🖨️ Imprimir</button>
+  </header>
+  <main class="workspace">
+    <aside class="panel left-panel"><h2>Molduras</h2><button id="btnRefreshFrames" class="wide">Atualizar pasta</button><div id="frameList" class="thumb-grid"></div><hr><h2>Editor</h2><p>Abra um PNG e desenhe a área da fotografia. Salve para gerar o arquivo .frame.</p><button id="btnFrameEditor" class="wide">Criar configuração</button></aside>
+    <section class="stage"><canvas id="a4Canvas" width="2480" height="3508"></canvas></section>
+    <aside class="panel right-panel"><h2>Foto selecionada</h2><label>Metade<select id="slotSelect"><option value="top">Superior</option><option value="bottom">Inferior</option></select></label><label>Zoom<input id="zoomSlider" type="range" min="0.1" max="4" step="0.01" value="1"></label><label>Rotação<input id="rotationSlider" type="range" min="-180" max="180" step="1" value="0"></label><div class="button-grid"><button id="btnMirrorH">↔️ Espelhar H</button><button id="btnMirrorV">↕️ Espelhar V</button><button id="btnCenter">🎯 Centralizar</button><button id="btnReset">↩️ Resetar</button><button id="btnRemove">🗑️ Remover</button></div><hr><h2>Lote</h2><p>Selecione uma pasta de fotos para preencher duas molduras por página.</p><button id="btnBatch" class="wide">Selecionar pasta</button></aside>
+  </main>
+  <footer class="statusbar"><span id="statusText">Pronto</span><span>A4: 210 × 297 mm • 300 DPI • duas molduras independentes</span></footer>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

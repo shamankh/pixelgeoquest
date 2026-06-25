@@ -1,0 +1,1 @@
+export class ConfigManager { constructor(api){ this.api=api; this.settings={}; } async load(){ this.settings=await this.api.loadSettings(); return this.settings; } save(patch){ this.settings={...this.settings,...patch}; return this.api.saveSettings(this.settings); } }
